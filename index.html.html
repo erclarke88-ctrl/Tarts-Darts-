@@ -408,15 +408,97 @@ function init() {
     // Always enforce seeded historical data for W1 + W2
     PLAYERS.forEach(function(p) {
       if (!scores[p]) scores[p] = {};
-      // Apply seed for weeks 1 and 2
       [1,2].forEach(function(w) {
         if (SEED_SCORES[p] && SEED_SCORES[p][w]) {
           scores[p][w] = SEED_SCORES[p][w];
-        } else if (!scores[p][w]) {
-          // leave it empty if no seed and nothing saved
         }
       });
     });
+
+    // ── SEED W1 BRACKET ──────────────────────────────────────
+    // W1: Dawn won the Cup, Marie was RU. SF: Ellie & Di. QF: Nicole, Jess, Jenna, Yvie.
+    if (!brackets[1] || !brackets[1].rounds || !brackets[1].rounds.length) {
+      brackets[1] = {
+        players: ['Dawn','Marie','Ellie','Di','Nicole','Jess','Jenna','Yvie'],
+        rounds: [
+          // QF
+          [
+            {p1:'Dawn',   p2:'Nicole', winner:'Dawn',   id:0},
+            {p1:'Marie',  p2:'Jess',   winner:'Marie',  id:1},
+            {p1:'Ellie',  p2:'Jenna',  winner:'Ellie',  id:2},
+            {p1:'Di',     p2:'Yvie',   winner:'Di',     id:3}
+          ],
+          // SF
+          [
+            {p1:'Dawn',  p2:'Marie',  winner:'Dawn',  id:0},
+            {p1:'Ellie', p2:'Di',     winner:'Ellie', id:1}
+          ],
+          // Final
+          [
+            {p1:'Dawn', p2:'Ellie', winner:'Dawn', id:0}
+          ]
+        ]
+      };
+    }
+    // W1 had no Plate (not enough players knocked out to run one)
+    if (!plateBrackets[1] || !plateBrackets[1].rounds || !plateBrackets[1].rounds.length) {
+      plateBrackets[1] = {players:[], rounds:[]};
+    }
+
+    // ── SEED W2 BRACKET ──────────────────────────────────────
+    // Cup R1: Jess bt Ellie, Di bt Emily, Marie bt Toyah, Sacha bt Ella, Tanya bt Dawn
+    // QF: Jess bt Di, Marie bt Sacha, Tanya bye
+    // SF: Jess bt Tanya, Marie bye
+    // Final: Marie bt Jess
+    if (!brackets[2] || !brackets[2].rounds || !brackets[2].rounds.length) {
+      brackets[2] = {
+        players: ['Jess','Ellie','Di','Emily','Marie','Toyah','Sacha','Ella','Tanya','Dawn'],
+        rounds: [
+          // Round 1
+          [
+            {p1:'Jess',  p2:'Ellie', winner:'Jess',  id:0},
+            {p1:'Di',    p2:'Emily', winner:'Di',    id:1},
+            {p1:'Marie', p2:'Toyah', winner:'Marie', id:2},
+            {p1:'Sacha', p2:'Ella',  winner:'Sacha', id:3},
+            {p1:'Tanya', p2:'Dawn',  winner:'Tanya', id:4}
+          ],
+          // QF
+          [
+            {p1:'Jess',  p2:'Di',    winner:'Jess',  id:0},
+            {p1:'Marie', p2:'Sacha', winner:'Marie', id:1},
+            {p1:'Tanya', p2:null,    winner:'Tanya', isBye:true, id:2}
+          ],
+          // SF
+          [
+            {p1:'Tanya', p2:'Jess',  winner:'Jess',  id:0},
+            {p1:'Marie', p2:null,    winner:'Marie', isBye:true, id:1}
+          ],
+          // Final
+          [
+            {p1:'Marie', p2:'Jess', winner:'Marie', id:0}
+          ]
+        ]
+      };
+    }
+    // W2 Plate: Ellie bt Toyah (SF), Emily bye (SF), Ellie bt Emily (Final)
+    if (!plateBrackets[2] || !plateBrackets[2].rounds || !plateBrackets[2].rounds.length) {
+      plateBrackets[2] = {
+        players: ['Ellie','Toyah','Emily','Ella','Dawn'],
+        locked: true,
+        rounds: [
+          // SF
+          [
+            {p1:'Emily', p2:null,    winner:'Emily', isBye:true, id:0},
+            {p1:'Ellie', p2:'Toyah', winner:'Ellie', id:1},
+            {p1:'Ella',  p2:'Dawn',  winner:null,    id:2}
+          ],
+          // Final
+          [
+            {p1:'Emily', p2:'Ellie', winner:'Ellie', id:0}
+          ]
+        ]
+      };
+    }
 
     // Wire tabs
     document.querySelectorAll('.tab-btn').forEach(function(btn) {
