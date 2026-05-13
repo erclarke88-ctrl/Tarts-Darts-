@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarts Darts 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#F5C518;--silver:#BEC8D2;--bronze:#CD7F32;--green:#3DDC84;--red:#FF4757;--purple:#A78BFA;
+  --bg:#0A0A0F;--card:#13131A;--card2:#1A1A24;--border:#252535;--text:#F0EDE8;--muted:#666680;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(245,197,24,.06) 0%,transparent 60%),
+             radial-gradient(ellipse 40% 30% at 80% 80%,rgba(61,220,132,.04) 0%,transparent 50%)}
+.page{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:20px 12px 80px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.logo-area{display:flex;align-items:center;gap:12px}
+.tarts-logo{width:60px;height:60px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(245,197,24,.4))}
+.logo-text h1{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;line-height:1;color:var(--gold)}
+.logo-text p{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.week-badge{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;text-align:center}
+.wk-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold);line-height:1}
+.wk-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:60px;padding:8px 4px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s;white-space:nowrap}
+.tab-btn:hover{border-color:var(--gold);color:var(--gold)}
+.tab-btn.active{background:var(--gold);border-color:var(--gold);color:#000}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.week-nav{display:flex;gap:4px;margin-bottom:18px;flex-wrap:wrap}
+.wk-btn{flex:1;min-width:38px;padding:7px 3px;background:var(--card);border:1px solid var(--border);border-radius:7px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
+.wk-btn:hover{border-color:var(--gold);color:var(--gold)}
+.wk-btn.active{background:var(--gold);border-color:var(--gold);color:#000}
+.wk-btn.done::after{content:'✓';display:block;font-size:9px;color:var(--green)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;color:var(--muted);margin-bottom:14px;text-transform:uppercase}
+.btn{width:100%;margin-top:12px;padding:12px;border:none;border-radius:8px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;cursor:pointer;transition:all .15s}
+.btn-gold{background:var(--gold);color:#000}.btn-gold:hover{background:#FFD740}
+.btn-green{background:var(--green);color:#000}.btn-green:hover{background:#5DF0A0}
+.btn-purple{background:var(--purple);color:#000}.btn-purple:hover{background:#C4B5FD}
+.btn:active{transform:translateY(1px)}
+.player-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.player-toggle{padding:7px 3px;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s}
+.player-toggle.on{background:rgba(61,220,132,.12);border-color:var(--green);color:var(--green)}
+.matchup-list{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.matchup-row{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 13px;font-size:13px;font-weight:600}
+.matchup-row .vs{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--gold);padding:0 8px}
+.matchup-num{font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--muted);width:18px}
+.bye-row{color:var(--muted);font-style:italic;font-size:11px;justify-content:center}
+.bracket-wrap{overflow-x:auto;padding-bottom:10px}
+.bracket{display:flex;align-items:stretch;min-width:360px;gap:4px}
+.b-round{display:flex;flex-direction:column;justify-content:space-around;flex:1;padding:0 3px}
+.b-round-title{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;color:var(--gold);text-align:center;margin-bottom:8px}
+.b-round-title.plate{color:var(--purple)}
+.b-match{margin:4px 0;position:relative}
+.b-match-inner{background:var(--card2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.b-match-inner.plate-match{border-color:rgba(167,139,250,.3)}
+.b-player{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;font-size:12px;font-weight:600;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;gap:5px}
+.b-player:last-child{border-bottom:none}
+.b-player:hover{background:rgba(245,197,24,.07)}
+.b-player.winner{background:rgba(245,197,24,.12);color:var(--gold)}
+.b-player.plate-winner{background:rgba(167,139,250,.12);color:var(--purple)}
+.b-player.loser{opacity:.35}
+.b-player.bye-p{color:var(--muted);font-style:italic;font-size:11px;pointer-events:none}
+.b-check{font-size:12px;opacity:0}
+.b-player.winner .b-check,.b-player.plate-winner .b-check{opacity:1}
+.b-match-label{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--border);border-radius:3px;font-size:8px;padding:1px 4px;color:var(--muted);white-space:nowrap}
+.b-champ{background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.35);border-radius:8px;padding:10px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);letter-spacing:2px;margin-top:8px}
+.b-champ.plate{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.35);color:var(--purple)}
+.pts-key{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.pts-chip{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px 10px;font-size:10px}
+.pts-chip .dot{width:6px;height:6px;border-radius:50%}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.entry-row{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 11px}
+.entry-row .p-name{flex:1;font-size:12px;font-weight:600}
+.entry-row select{background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:11px;padding:3px 5px;cursor:pointer;outline:none}
+.entry-row select:focus{border-color:var(--gold)}
+.entry-row input[type=number]{width:70px;background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;padding:3px 6px;text-align:center;outline:none}
+.entry-row input:focus{border-color:var(--gold)}
+.lb-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:4px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.lb-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.lb-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;margin-bottom:6px;border:1px solid var(--border);background:var(--card);position:relative;overflow:hidden}
+.lb-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.lb-row.p1{background:rgba(245,197,24,.07);border-color:rgba(245,197,24,.3)}.lb-row.p1::before{background:var(--gold)}
+.lb-row.p2{background:rgba(190,200,210,.05);border-color:rgba(190,200,210,.2)}.lb-row.p2::before{background:var(--silver)}
+.lb-row.p3{background:rgba(205,127,50,.06);border-color:rgba(205,127,50,.2)}.lb-row.p3::before{background:var(--bronze)}
+.lb-pos{font-family:'Bebas Neue',sans-serif;font-size:18px;width:24px;text-align:center;flex-shrink:0;color:var(--muted)}
+.lb-row.p1 .lb-pos{color:var(--gold)}.lb-row.p2 .lb-pos{color:var(--silver)}.lb-row.p3 .lb-pos{color:var(--bronze)}
+.lb-medal{font-size:16px;width:20px;flex-shrink:0}
+.lb-name{flex:1;font-size:14px;font-weight:700}
+.lb-pips{display:flex;gap:3px;flex-wrap:wrap}
+.pip{width:22px;height:22px;border-radius:5px;background:var(--card2);border:1px solid var(--border);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.pip.w{background:rgba(245,197,24,.15);border-color:rgba(245,197,24,.4);color:var(--gold)}
+.pip.ru{background:rgba(190,200,210,.1);border-color:rgba(190,200,210,.3);color:var(--silver)}
+.pip.sf{background:rgba(205,127,50,.1);border-color:rgba(205,127,50,.3);color:var(--bronze)}
+.pip.qf{background:rgba(74,144,164,.1);border-color:rgba(74,144,164,.3);color:#4A90A4}
+.pip.pw{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.4);color:var(--purple)}
+.pip.pru{background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.25);color:var(--purple)}
+.pip.hv{background:rgba(61,220,132,.15);border-color:rgba(61,220,132,.4);color:var(--green)}
+.pip.p{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#777}
+.lb-score-col{text-align:right;flex-shrink:0}
+.lb-total{font-family:'Bebas Neue',sans-serif;font-size:26px}
+.lb-row.p1 .lb-total{color:var(--gold)}.lb-row.p2 .lb-total{color:var(--silver)}.lb-row.p3 .lb-total{color:var(--bronze)}
+.lb-pts-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.live-section{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px}
+.live-title{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;color:var(--gold);margin-bottom:10px}
+.live-title.purple{color:var(--purple)}
+.hv-leader-box{text-align:center;background:rgba(245,197,24,.06);border:1px solid rgba(245,197,24,.2);border-radius:8px;padding:12px;margin-bottom:12px}
+.hv-big{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--gold);line-height:1}
+.hv-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.live-match{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:5px;font-size:12px;font-weight:600}
+.lm-vs{font-family:'Bebas Neue',sans-serif;font-size:12px;color:var(--gold);flex-shrink:0}
+.lm-vs.pur{color:var(--purple)}
+.lm-p{flex:1}.lm-p.won{color:var(--gold)}.lm-p.wonp{color:var(--purple)}
+.lm-badge{font-size:9px;padding:2px 7px;border-radius:8px;font-weight:700;flex-shrink:0}
+.lm-badge.pend{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.lm-badge.done{background:rgba(61,220,132,.15);color:var(--green);border:1px solid rgba(61,220,132,.3)}
+.prize-drum{width:220px;height:80px;margin:0 auto;background:var(--card2);border:2px solid var(--gold);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(245,197,24,.2)}
+.prize-name{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold);letter-spacing:3px}
+.prize-banner{background:linear-gradient(135deg,rgba(245,197,24,.15),rgba(61,220,132,.08));border:1px solid var(--gold);border-radius:12px;padding:18px 24px;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--gold);text-align:center;margin-top:16px}
+.prize-banner .pb-sub{font-family:'DM Sans',sans-serif;font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:4px}
+.add-row{display:flex;gap:8px;margin-bottom:14px}
+.add-row input{flex:1;padding:9px 12px;background:var(--card2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none}
+.add-row input:focus{border-color:var(--gold)}
+.add-row input::placeholder{color:var(--muted)}
+.add-row .add-btn{padding:9px 16px;background:var(--green);border:none;border-radius:7px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;cursor:pointer}
+.add-row .add-btn:hover{background:#5DF0A0}
+.pl-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--card2);border:1px solid var(--border);border-radius:7px;margin-bottom:5px}
+.pl-nm{font-size:13px;font-weight:600}
+.pl-pt{font-size:10px;color:var(--muted);margin-left:7px}
+.rm-btn{background:rgba(255,71,87,.12);border:1px solid rgba(255,71,87,.3);border-radius:5px;color:var(--red);font-size:10px;font-weight:700;padding:3px 8px;cursor:pointer}
+.rm-btn:hover{background:rgba(255,71,87,.3)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#000;font-weight:700;font-size:12px;padding:10px 22px;border-radius:24px;transition:transform .25s;z-index:999;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.saving-indicator{position:fixed;top:12px;right:12px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:10px;color:var(--muted);z-index:998;opacity:0;transition:opacity .3s}
+.saving-indicator.show{opacity:1}
+@media(max-width:500px){.entry-grid{grid-template-columns:1fr}.player-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="logo-area">
+    <div class="tarts-logo">
+      <svg width="60" height="60" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="36" cy="44" r="34" fill="#1a0a0a" stroke="#F5C518" stroke-width="1.5"/>
+        <circle cx="36" cy="44" r="26" fill="#8B0000"/>
+        <circle cx="36" cy="44" r="18" fill="#1a0a0a"/>
+        <circle cx="36" cy="44" r="10" fill="#8B0000"/>
+        <circle cx="36" cy="44" r="4" fill="#F5C518"/>
+        <line x1="36" y1="10" x2="36" y2="78" stroke="#F5C518" stroke-width="0.6" opacity="0.35"/>
+        <line x1="2" y1="44" x2="70" y2="44" stroke="#F5C518" stroke-width="0.6" opacity="0.35"/>
+        <circle cx="83" cy="10" r="6" fill="#F5C518"/>
+        <circle cx="83" cy="5" r="3.5" fill="#F5C518"/>
+        <path d="M76 18 Q83 16 90 18 L93 38 Q83 42 73 38 Z" fill="#F5C518"/>
+        <path d="M73 38 Q83 44 93 38 Q90 48 83 50 Q76 48 73 38Z" fill="#F5C518" opacity="0.85"/>
+        <line x1="76" y1="24" x2="62" y2="32" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="62" y1="32" x2="42" y2="43" stroke="#F5C518" stroke-width="1.6" stroke-linecap="round"/>
+        <polygon points="42,43 44.5,40 45.5,43.5" fill="#F5C518"/>
+        <path d="M63 31 Q67 27 66 33 Q64.5 32 63 31Z" fill="#F5C518"/>
+        <line x1="79" y1="50" x2="77" y2="63" stroke="#F5C518" stroke-width="2" stroke-linecap="round"/>
+        <line x1="87" y1="50" x2="89" y2="63" stroke="#F5C518" stroke-width="2" stroke-linecap="round"/>
+        <path d="M75 63 Q77 65 80 63" stroke="#F5C518" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M87 63 Q89 65 92 63" stroke="#F5C518" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <h1>Tarts Darts</h1>
+      <p>Ladies Knockout League · 2026</p>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+    <div class="week-badge">
+      <div class="wk-num" id="hdrWeek">W3</div>
+      <div class="wk-label">Current Week</div>
+    </div>
+    <button id="shareBtn" style="padding:6px 12px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--gold);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">📤 Share Scores</button>
+  </div>
+</header>
+
+<!-- Share modal -->
+<div id="shareOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:900;align-items:center;justify-content:center">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;width:90%;max-width:380px">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;color:var(--gold);margin-bottom:6px">📤 Share Scores</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Copy this code and send it to your group. Anyone can paste it in to load the latest scores.</p>
+    <textarea id="shareCode" readonly style="width:100%;height:80px;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:monospace;font-size:11px;padding:8px;resize:none;outline:none"></textarea>
+    <button id="copyCodeBtn" style="width:100%;margin-top:8px;padding:10px;background:var(--gold);border:none;border-radius:7px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;cursor:pointer">📋 Copy Code</button>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--muted);margin:16px 0 6px">📥 Load Scores From Code</div>
+    <textarea id="importCode" placeholder="Paste code here…" style="width:100%;height:80px;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:monospace;font-size:11px;padding:8px;resize:none;outline:none"></textarea>
+    <button id="importCodeBtn" style="width:100%;margin-top:8px;padding:10px;background:var(--green);border:none;border-radius:7px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;cursor:pointer">✅ Load Scores</button>
+    <button id="shareCloseBtn" style="width:100%;margin-top:8px;padding:10px;background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--muted);font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;cursor:pointer">Close</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="draw">🎲 Draw</button>
+  <button class="tab-btn" data-tab="bracket">🏆 Cup</button>
+  <button class="tab-btn" data-tab="plate">🥗 Plate</button>
+  <button class="tab-btn" data-tab="live">🎯 Live</button>
+  <button class="tab-btn" data-tab="results">📝 Results</button>
+  <button class="tab-btn" data-tab="leaderboard">📊 Standings</button>
+  <button class="tab-btn" data-tab="prize">🎁 Prize</button>
+  <button class="tab-btn" data-tab="players">⚙️ Players</button>
+</div>
+
+<div class="week-nav" id="weekNav"></div>
+
+<div class="tab-panel active" id="tab-draw">
+  <div class="card">
+    <div class="card-title">Random Draw — Week <span class="wk-span">3</span></div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:12px">Select who's playing, then run the draw. Cup Round 1 losers go into the Plate automatically.</p>
+    <div class="player-grid" id="drawPlayers"></div>
+    <button class="btn btn-green" id="drawBtn">🎲 Run Random Draw</button>
+    <div id="drawResult"></div>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-bracket">
+  <div class="card">
+    <div class="card-title" style="color:var(--gold)">🏆 Cup Bracket — Week <span class="wk-span">3</span></div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:14px">Tap a player to mark them as winner. Round 1 losers go to the Plate automatically.</p>
+    <div class="bracket-wrap"><div class="bracket" id="bracketEl"></div></div>
+    <div id="champDisplay"></div>
+    <button class="btn btn-gold" id="saveBracketBtn" style="margin-top:12px">💾 Save Cup Results</button>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-plate">
+  <div class="card">
+    <div class="card-title" style="color:var(--purple)">🥗 Plate Bracket — Week <span class="wk-span">3</span></div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:14px">Players knocked out in Cup Round 1. Tap to pick winners.</p>
+    <div class="bracket-wrap"><div class="bracket" id="plateBracketEl"><div style="color:var(--muted);font-size:12px;padding:8px">Complete Cup Round 1 to populate the Plate.</div></div></div>
+    <div id="plateChampDisplay"></div>
+    <button class="btn btn-purple" id="savePlateBracketBtn" style="margin-top:12px">💾 Save Plate Results</button>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-live">
+  <div class="card">
+    <div class="card-title">🎯 Live Night Board — Week <span class="wk-span">3</span></div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:16px">Track highest visits and live bracket progress as the night unfolds.</p>
+    <div class="live-section" style="border-color:rgba(245,197,24,.25);background:rgba(245,197,24,.04)">
+      <div class="live-title">🏹 Highest Single Visit</div>
+      <div class="hv-leader-box">
+        <div class="hv-big" id="hvTopScore">—</div>
+        <div class="hv-sub" id="hvTopPlayer">No scores entered yet</div>
+      </div>
+      <div class="entry-grid" id="hvGrid"></div>
+      <button class="btn btn-gold" id="saveHvBtn">💾 Award 3pts to Highest Visit Leader</button>
+    </div>
+    <div class="live-section">
+      <div class="live-title">🏆 Cup Progress</div>
+      <div id="liveCupStatus"><div style="color:var(--muted);font-size:12px">Run the draw first.</div></div>
+    </div>
+    <div class="live-section" style="border-color:rgba(167,139,250,.2)">
+      <div class="live-title purple">🥗 Plate Progress</div>
+      <div id="livePlateStatus"><div style="color:var(--muted);font-size:12px">Complete Cup Round 1 — Plate players appear here.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-results">
+  <div class="pts-key">
+    <div class="pts-chip"><div class="dot" style="background:var(--gold)"></div>Cup Win 10</div>
+    <div class="pts-chip"><div class="dot" style="background:var(--silver)"></div>Cup RU 8</div>
+    <div class="pts-chip"><div class="dot" style="background:var(--bronze)"></div>Cup SF 6</div>
+    <div class="pts-chip"><div class="dot" style="background:#4A90A4"></div>Cup QF 3</div>
+    <div class="pts-chip"><div class="dot" style="background:var(--purple)"></div>Plate Win 4</div>
+    <div class="pts-chip"><div class="dot" style="background:#7C5CCA"></div>Plate RU 2</div>
+    <div class="pts-chip"><div class="dot" style="background:var(--green)"></div>High Visit 3</div>
+    <div class="pts-chip"><div class="dot" style="background:#777"></div>Played 1</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Enter Results — Week <span class="wk-span">3</span></div>
+    <div class="entry-grid" id="entryGrid"></div>
+    <button class="btn btn-gold" id="saveResultsBtn">💾 Save Results</button>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-leaderboard">
+  <div class="lb-title">Overall Standings</div>
+  <div id="lbRows"></div>
+</div>
+
+<div class="tab-panel" id="tab-prize">
+  <div class="card" style="text-align:center">
+    <div class="card-title" style="text-align:center">🎁 Weekly Prize Draw — Week <span class="wk-span">3</span></div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:18px">Spin to pick a random weekly prize winner!</p>
+    <div class="prize-drum"><div class="prize-name" id="prizeName">?</div></div>
+    <button class="btn btn-green" style="max-width:280px;margin:12px auto 0" id="spinBtn">🎰 Spin the Draw!</button>
+    <div id="prizeResult"></div>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-players">
+  <div class="card">
+    <div class="card-title">⚙️ Manage Players</div>
+    <div class="add-row">
+      <input id="newPlayerInput" type="text" placeholder="Enter player name…" maxlength="30">
+      <button class="add-btn" id="addPlayerBtn">+ Add</button>
+    </div>
+    <div id="plCount" style="font-size:11px;color:var(--muted);margin-bottom:10px"></div>
+    <div id="playerList"></div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+<div class="saving-indicator" id="savingIndicator">💾 Saving…</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────
+var PLAYERS = ["Toyah","Ella","Ellie","Di","Nicole","Tanya","Jess","Jenna","Emily","Dawn","Yvie","Sacha","Mandy","Marie","Joss"];
+var WEEKS   = 9;
+var PTS     = {W:10,RU:8,SF:6,QF:3,PW:4,PRU:2,HV:3,P:1,"":0};
+var LBLS    = {W:"Cup Win",RU:"Cup RU",SF:"Cup SF",QF:"Cup QF",PW:"Plate Win",PRU:"Plate RU",HV:"High Visit",P:"Played"};
+
+// ── SEEDED HISTORICAL SCORES (W1 + W2) ───────────────────────
+// W1: Dawn=W(10), Marie=RU(8)+HV bonus(3), Ellie=SF(6), Di=SF(6),
+//     Nicole=QF(3), Jess=QF(3), Jenna=QF(3), Yvie=QF(3)
+// W2: Marie=W(10), Jess=RU(8), Tanya=SF(6), Di=QF(3), Sacha=QF(3),
+//     Ellie=PW(4), Emily=PRU(2) [plate final],
+//     Toyah=P(1), Ella=P(1), Dawn=P(1)
+// W1: Dawn=Cup Win, Marie=Cup RU + HV bonus(3), Ellie=SF, Di=SF,
+//     Nicole/Jess/Jenna/Yvie=QF
+// W2: Marie=Cup Win, Jess=Cup RU, Tanya=Cup SF, Di/Sacha=Cup QF,
+//     Ellie=Plate Win, Emily=Plate RU, Toyah/Ella/Dawn=Played
+var SEED_SCORES = {
+  "Dawn":  {1:"W",  2:"P"},
+  "Marie": {1:"RU", 2:"W"},
+  "Ellie": {1:"SF", 2:"PW"},
+  "Di":    {1:"SF", 2:"QF"},
+  "Nicole":{1:"QF"},
+  "Jess":  {1:"QF", 2:"RU"},
+  "Jenna": {1:"QF"},
+  "Yvie":  {1:"QF"},
+  "Tanya": {2:"SF"},
+  "Sacha": {2:"QF"},
+  "Emily": {2:"PRU"},
+  "Toyah": {2:"P"},
+  "Ella":  {2:"P"},
+  "Mandy": {},
+  "Joss":  {}
+};
+
+// Marie's W1 High Visit bonus (3pts on top of her RU)
+var BONUS = { "Marie": { "1": 3 } };
+
+var scores       = {};
+var brackets     = {};
+var plateBrackets= {};
+var hvScores     = {};
+var currentWeek  = 3;
+var saveTimer    = null;
+
+// ── STORAGE ──────────────────────────────────────────────────
+function loadFromStorage(cb) {
+  try {
+    if (window.storage) {
+      window.storage.get('td_state').then(function(res) {
+        if (res && res.value) {
+          try {
+            var d = JSON.parse(res.value);
+            if (d.players) PLAYERS = d.players;
+            if (d.scores)  scores  = d.scores;
+            if (d.brackets) brackets = d.brackets;
+            if (d.plateBrackets) plateBrackets = d.plateBrackets;
+            if (d.hvScores) hvScores = d.hvScores;
+            if (d.currentWeek) currentWeek = d.currentWeek;
+          } catch(e) {}
+        }
+        cb();
+      }).catch(function() { cb(); });
+    } else { cb(); }
+  } catch(e) { cb(); }
+}
+
+function saveToStorage() {
+  var data = JSON.stringify({
+    players: PLAYERS, scores: scores, brackets: brackets,
+    plateBrackets: plateBrackets, hvScores: hvScores, currentWeek: currentWeek
+  });
+  try {
+    if (window.storage) {
+      var ind = document.getElementById('savingIndicator');
+      ind.classList.add('show');
+      window.storage.set('td_state', data).then(function() {
+        setTimeout(function() { ind.classList.remove('show'); }, 800);
+      }).catch(function() { ind.classList.remove('show'); });
+    }
+  } catch(e) {}
+}
+
+function persist() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveToStorage, 400);
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+function init() {
+  loadFromStorage(function() {
+    // Ensure all players have score objects
+    PLAYERS.forEach(function(p) { if (!scores[p]) scores[p] = {}; });
+
+    // Always enforce seeded historical data for W1 + W2
+    PLAYERS.forEach(function(p) {
+      if (!scores[p]) scores[p] = {};
+      [1,2].forEach(function(w) {
+        if (SEED_SCORES[p] && SEED_SCORES[p][w]) {
+          scores[p][w] = SEED_SCORES[p][w];
+        }
+      });
+    });
+
+    // ── SEED W1 BRACKET ──────────────────────────────────────
+    // W1: Dawn won the Cup, Marie was RU. SF: Ellie & Di. QF: Nicole, Jess, Jenna, Yvie.
+    if (!brackets[1] || !brackets[1].rounds || !brackets[1].rounds.length) {
+      brackets[1] = {
+        players: ['Dawn','Marie','Ellie','Di','Nicole','Jess','Jenna','Yvie'],
+        rounds: [
+          // QF
+          [
+            {p1:'Dawn',   p2:'Nicole', winner:'Dawn',   id:0},
+            {p1:'Marie',  p2:'Jess',   winner:'Marie',  id:1},
+            {p1:'Ellie',  p2:'Jenna',  winner:'Ellie',  id:2},
+            {p1:'Di',     p2:'Yvie',   winner:'Di',     id:3}
+          ],
+          // SF
+          [
+            {p1:'Dawn',  p2:'Marie',  winner:'Dawn',  id:0},
+            {p1:'Ellie', p2:'Di',     winner:'Ellie', id:1}
+          ],
+          // Final
+          [
+            {p1:'Dawn', p2:'Ellie', winner:'Dawn', id:0}
+          ]
+        ]
+      };
+    }
+    // W1 had no Plate (not enough players knocked out to run one)
+    if (!plateBrackets[1] || !plateBrackets[1].rounds || !plateBrackets[1].rounds.length) {
+      plateBrackets[1] = {players:[], rounds:[]};
+    }
+
+    // ── SEED W2 BRACKET ──────────────────────────────────────
+    // Cup R1: Jess bt Ellie, Di bt Emily, Marie bt Toyah, Sacha bt Ella, Tanya bt Dawn
+    // QF: Jess bt Di, Marie bt Sacha, Tanya bye
+    // SF: Jess bt Tanya, Marie bye
+    // Final: Marie bt Jess
+    if (!brackets[2] || !brackets[2].rounds || !brackets[2].rounds.length) {
+      brackets[2] = {
+        players: ['Jess','Ellie','Di','Emily','Marie','Toyah','Sacha','Ella','Tanya','Dawn'],
+        rounds: [
+          // Round 1
+          [
+            {p1:'Jess',  p2:'Ellie', winner:'Jess',  id:0},
+            {p1:'Di',    p2:'Emily', winner:'Di',    id:1},
+            {p1:'Marie', p2:'Toyah', winner:'Marie', id:2},
+            {p1:'Sacha', p2:'Ella',  winner:'Sacha', id:3},
+            {p1:'Tanya', p2:'Dawn',  winner:'Tanya', id:4}
+          ],
+          // QF
+          [
+            {p1:'Jess',  p2:'Di',    winner:'Jess',  id:0},
+            {p1:'Marie', p2:'Sacha', winner:'Marie', id:1},
+            {p1:'Tanya', p2:null,    winner:'Tanya', isBye:true, id:2}
+          ],
+          // SF
+          [
+            {p1:'Tanya', p2:'Jess',  winner:'Jess',  id:0},
+            {p1:'Marie', p2:null,    winner:'Marie', isBye:true, id:1}
+          ],
+          // Final
+          [
+            {p1:'Marie', p2:'Jess', winner:'Marie', id:0}
+          ]
+        ]
+      };
+    }
+    // W2 Plate: Ellie bt Toyah (SF), Emily bye (SF), Ellie bt Emily (Final)
+    if (!plateBrackets[2] || !plateBrackets[2].rounds || !plateBrackets[2].rounds.length) {
+      plateBrackets[2] = {
+        players: ['Ellie','Toyah','Emily','Ella','Dawn'],
+        locked: true,
+        rounds: [
+          // SF
+          [
+            {p1:'Emily', p2:null,    winner:'Emily', isBye:true, id:0},
+            {p1:'Ellie', p2:'Toyah', winner:'Ellie', id:1},
+            {p1:'Ella',  p2:'Dawn',  winner:null,    id:2}
+          ],
+          // Final
+          [
+            {p1:'Emily', p2:'Ellie', winner:'Ellie', id:0}
+          ]
+        ]
+      };
+    }
+
+    // Wire tabs
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var name = this.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+        this.classList.add('active');
+        document.getElementById('tab-' + name).classList.add('active');
+        if (name === 'leaderboard') renderLeaderboard();
+        if (name === 'bracket')     renderBracket();
+        if (name === 'plate')       renderPlateBracket();
+        if (name === 'live')        buildLiveBoard();
+        if (name === 'players')     buildPlayerManager();
+      });
+    });
+
+    document.getElementById('drawBtn').addEventListener('click', runDraw);
+    document.getElementById('saveBracketBtn').addEventListener('click', saveCupResults);
+    document.getElementById('savePlateBracketBtn').addEventListener('click', savePlateResults);
+    document.getElementById('saveResultsBtn').addEventListener('click', saveWeek);
+    document.getElementById('saveHvBtn').addEventListener('click', saveHV);
+    document.getElementById('spinBtn').addEventListener('click', runPrizeDraw);
+    document.getElementById('addPlayerBtn').addEventListener('click', addPlayer);
+    document.getElementById('newPlayerInput').addEventListener('keydown', function(e) { if (e.key==='Enter') addPlayer(); });
+
+    buildWeekNav();
+    buildDrawPlayers();
+    buildEntryGrid();
+    renderLeaderboard();
+    renderBracket();
+  });
+}
+
+// ── WEEK NAV ─────────────────────────────────────────────────
+function buildWeekNav() {
+  var nav = document.getElementById('weekNav'); nav.innerHTML = '';
+  for (var w = 1; w <= WEEKS; w++) {
+    (function(wk) {
+      var btn = document.createElement('button');
+      btn.className = 'wk-btn' + (wk===currentWeek?' active':'');
+      if (wk!==currentWeek && PLAYERS.some(function(p){return scores[p]&&scores[p][wk];}))
+        btn.className += ' done';
+      btn.textContent = 'W'+wk;
+      btn.addEventListener('click', function(){ switchWeek(wk); });
+      nav.appendChild(btn);
+    })(w);
+  }
+  document.getElementById('hdrWeek').textContent = 'W'+currentWeek;
+  document.querySelectorAll('.wk-span').forEach(function(el){ el.textContent=currentWeek; });
+}
+
+function switchWeek(w) {
+  currentWeek = w; persist();
+  buildWeekNav(); buildDrawPlayers(); buildEntryGrid();
+  document.getElementById('drawResult').innerHTML = '';
+  renderBracket(); renderPlateBracket();
+}
+
+// ── PLAYERS ──────────────────────────────────────────────────
+function addPlayer() {
+  var inp = document.getElementById('newPlayerInput');
+  var name = inp.value.trim();
+  if (!name){ showToast('Enter a name!'); return; }
+  if (PLAYERS.some(function(p){ return p.toLowerCase()===name.toLowerCase(); })){ showToast(name+' already exists!'); return; }
+  PLAYERS.push(name);
+  if (!scores[name]) scores[name]={};
+  persist(); inp.value='';
+  buildPlayerManager(); buildDrawPlayers(); buildEntryGrid(); renderLeaderboard();
+  showToast(name+' added!');
+}
+
+function removePlayer(name) {
+  if (!confirm('Remove '+name+'?')) return;
+  PLAYERS = PLAYERS.filter(function(p){ return p!==name; });
+  persist();
+  buildPlayerManager(); buildDrawPlayers(); buildEntryGrid(); renderLeaderboard();
+  showToast(name+' removed.');
+}
+
+function buildPlayerManager() {
+  document.getElementById('plCount').textContent = PLAYERS.length+' players';
+  var list = document.getElementById('playerList'); list.innerHTML='';
+  PLAYERS.forEach(function(p) {
+    var row=document.createElement('div'); row.className='pl-row';
+    var left=document.createElement('div');
+    var nm=document.createElement('span'); nm.className='pl-nm'; nm.textContent=p;
+    var pt=document.createElement('span'); pt.className='pl-pt'; pt.textContent='· '+getTotal(p)+' pts';
+    left.appendChild(nm); left.appendChild(pt);
+    var rm=document.createElement('button'); rm.className='rm-btn'; rm.textContent='Remove';
+    rm.addEventListener('click',function(){ removePlayer(p); });
+    row.appendChild(left); row.appendChild(rm); list.appendChild(row);
+  });
+}
+
+// ── DRAW ─────────────────────────────────────────────────────
+function buildDrawPlayers() {
+  var c=document.getElementById('drawPlayers'); c.innerHTML='';
+  PLAYERS.forEach(function(p) {
+    var btn=document.createElement('button');
+    btn.className='player-toggle on'; btn.textContent=p; btn.dataset.p=p;
+    btn.addEventListener('click',function(){ btn.classList.toggle('on'); });
+    c.appendChild(btn);
+  });
+}
+
+function runDraw() {
+  var sel=[].slice.call(document.querySelectorAll('#drawPlayers .player-toggle.on')).map(function(b){return b.dataset.p;});
+  if (sel.length<2){ alert('Select at least 2 players!'); return; }
+  var pool=sel.slice().sort(function(){return Math.random()-.5;});
+  var matchups=[];
+  while(pool.length>=2) matchups.push([pool.shift(),pool.shift()]);
+  var bye=pool.length?pool[0]:null;
+  var r0=matchups.map(function(m,i){return {p1:m[0],p2:m[1],winner:null,id:i};});
+  if(bye) r0.push({p1:bye,p2:null,winner:bye,isBye:true,id:r0.length});
+  brackets[currentWeek]={players:sel,rounds:[r0]};
+  plateBrackets[currentWeek]={players:[],rounds:[]};
+  genCup(currentWeek); persist();
+  var html='<div style="font-family:\'Bebas Neue\',sans-serif;font-size:13px;letter-spacing:3px;color:var(--muted);margin:16px 0 8px">WEEK '+currentWeek+' MATCHUPS</div><div class="matchup-list">';
+  matchups.forEach(function(m,i){
+    html+='<div class="matchup-row"><span class="matchup-num">'+(i+1)+'</span><span>'+m[0]+'</span><span class="vs">VS</span><span>'+m[1]+'</span></div>';
+  });
+  if(bye) html+='<div class="matchup-row bye-row">🎯 '+bye+' receives a bye</div>';
+  html+='</div>';
+  document.getElementById('drawResult').innerHTML=html;
+  renderBracket();
+}
+
+// ── BRACKET LOGIC ─────────────────────────────────────────────
+function rndName(ri,total){
+  var rem=total-ri;
+  return rem===1?'FINAL':rem===2?'SEMI FINAL':rem===3?'QUARTER FINAL':'ROUND '+(ri+1);
+}
+
+function advanceRounds(b) {
+  var r=0;
+  while(true) {
+    var prev=b.rounds[r];
+    if(prev.length===1) break;
+    var byes=prev.filter(function(m){return m.isBye;}).map(function(m){return m.winner;});
+    var won=prev.filter(function(m){return !m.isBye&&m.winner;}).map(function(m){return m.winner;});
+    var all=byes.concat(won);
+    if(all.length<2) break;
+    var pool=all.slice(),next=[],idx=0;
+    while(pool.length>=2){
+      var p1=pool.shift(),p2=pool.shift();
+      var ex=b.rounds[r+1]&&b.rounds[r+1][idx];
+      next.push({p1:p1,p2:p2,winner:ex&&ex.p1===p1&&ex.p2===p2?ex.winner:null,id:idx});
+      idx++;
+    }
+    if(pool.length) next.push({p1:pool[0],p2:null,winner:pool[0],isBye:true,id:idx});
+    b.rounds[r+1]=next; r++;
+  }
+  b.rounds=b.rounds.slice(0,r+1);
+}
+
+function genCup(wk) {
+  var b=brackets[wk]; if(!b) return;
+  advanceRounds(b);
+
+  // Check if ALL non-bye Round 1 matches are done
+  var r1matches=b.rounds[0].filter(function(m){return !m.isBye;});
+  var allR1Done=r1matches.length>0&&r1matches.every(function(m){return !!m.winner;});
+
+  // Collect all Round 1 losers
+  var losers=[];
+  b.rounds[0].forEach(function(match){
+    if(match.isBye||!match.winner) return;
+    losers.push(match.winner===match.p1?match.p2:match.p1);
+  });
+
+  var existing=plateBrackets[wk];
+  var plateLocked=existing&&existing.locked;
+
+  if(plateLocked){
+    // Plate is locked — only advance rounds, never touch matchups
+    advanceRounds(plateBrackets[wk]);
+    return;
+  }
+
+  if(!allR1Done){
+    // Not all Round 1 done yet — clear any partial plate
+    plateBrackets[wk]={players:[],rounds:[]};
+    return;
+  }
+
+  // All Round 1 done and plate not yet locked — create and lock the plate draw
+  if(losers.length<2) return;
+  var pool=losers.slice().sort(function(){return Math.random()-.5;}),matchups=[];
+  while(pool.length>=2) matchups.push([pool.shift(),pool.shift()]);
+  var bye=pool.length?pool[0]:null;
+  var r0=matchups.map(function(m,i){return {p1:m[0],p2:m[1],winner:null,id:i};});
+  if(bye) r0.push({p1:bye,p2:null,winner:bye,isBye:true,id:r0.length});
+  plateBrackets[wk]={players:losers,rounds:[r0],locked:true};
+  advanceRounds(plateBrackets[wk]);
+}
+
+function genPlate(wk){var b=plateBrackets[wk];if(!b||!b.rounds||!b.rounds.length)return;advanceRounds(b);}
+function renderBracket(){drawBracket('bracketEl','champDisplay',brackets[currentWeek],false);}
+function renderPlateBracket(){drawBracket('plateBracketEl','plateChampDisplay',plateBrackets[currentWeek],true);}
+
+function drawBracket(elId,cdId,b,isPlate){
+  var el=document.getElementById(elId),cd=document.getElementById(cdId);
+  if(!b||!b.rounds||!b.rounds.length){
+    el.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px">'+(isPlate?'Complete Cup Round 1 to populate the Plate.':'Run the draw to generate the bracket.')+'</div>';
+    if(cd) cd.innerHTML=''; return;
+  }
+  var total=b.rounds.length; el.innerHTML='';
+  b.rounds.forEach(function(round,ri){
+    var rdiv=document.createElement('div'); rdiv.className='b-round';
+    rdiv.innerHTML='<div class="b-round-title'+(isPlate?' plate':'')+'">'+rndName(ri,total)+'</div>';
+    round.forEach(function(match,mi){
+      var mdiv=document.createElement('div'); mdiv.className='b-match';
+      if(!match.isBye) mdiv.innerHTML='<div class="b-match-label">M'+(mi+1)+'</div>';
+      var inner=document.createElement('div'); inner.className='b-match-inner'+(isPlate?' plate-match':'');
+      if(match.isBye){
+        inner.innerHTML='<div class="b-player bye-p"><span>'+match.p1+' (bye)</span></div>';
+      } else {
+        [match.p1,match.p2].forEach(function(pl){
+          var wc=isPlate?'plate-winner':'winner';
+          var pd=document.createElement('div');
+          pd.className='b-player'+(match.winner===pl?' '+wc:match.winner&&match.winner!==pl?' loser':'');
+          pd.innerHTML='<span>'+pl+'</span><span class="b-check">✓</span>';
+          if(!match.winner){
+            (function(rIdx,mIdx,player){
+              pd.addEventListener('click',function(){
+                if(isPlate){plateBrackets[currentWeek].rounds[rIdx][mIdx].winner=player;genPlate(currentWeek);renderPlateBracket();}
+                else{brackets[currentWeek].rounds[rIdx][mIdx].winner=player;genCup(currentWeek);renderBracket();renderPlateBracket();}
+                persist();
+              });
+            })(ri,mi,pl);
+          }
+          inner.appendChild(pd);
+        });
+      }
+      mdiv.appendChild(inner); rdiv.appendChild(mdiv);
+    });
+    el.appendChild(rdiv);
+  });
+  var last=b.rounds[b.rounds.length-1];
+  if(last&&last.length===1&&last[0].winner){
+    cd.innerHTML='<div class="b-champ'+(isPlate?' plate':'')+'">'+( isPlate?'🥗':'👑')+' '+last[0].winner+' — Week '+currentWeek+(isPlate?' Plate':' Cup')+' Champion!</div>';
+  } else if(cd) cd.innerHTML='';
+}
+
+function saveCupResults(){
+  var b=brackets[currentWeek]; if(!b||!b.rounds) return;
+  var total=b.rounds.length;
+  b.rounds.forEach(function(round,ri){
+    var rn=rndName(ri,total);
+    round.forEach(function(match){
+      if(match.isBye||!match.winner) return;
+      var loser=match.winner===match.p1?match.p2:match.p1;
+      if(!scores[match.winner]) scores[match.winner]={};
+      if(!scores[loser]) scores[loser]={};
+      if(rn==='FINAL'){scores[match.winner][currentWeek]='W';scores[loser][currentWeek]='RU';}
+      else if(rn==='SEMI FINAL'&&!scores[loser][currentWeek]) scores[loser][currentWeek]='SF';
+      else if(rn==='QUARTER FINAL'&&!scores[loser][currentWeek]) scores[loser][currentWeek]='QF';
+      else if(ri===0&&!scores[loser][currentWeek]) scores[loser][currentWeek]='P';
+    });
+  });
+  if(b.players) b.players.forEach(function(p){
+    if(!scores[p]) scores[p]={};
+    if(!scores[p][currentWeek]) scores[p][currentWeek]='P';
+  });
+  persist(); buildWeekNav(); buildEntryGrid(); renderLeaderboard(); showToast('Cup results saved ✓');
+}
+
+function savePlateResults(){
+  var b=plateBrackets[currentWeek]; if(!b||!b.rounds||!b.rounds.length) return;
+  var total=b.rounds.length;
+  b.rounds.forEach(function(round,ri){
+    var rn=rndName(ri,total);
+    round.forEach(function(match){
+      if(match.isBye||!match.winner) return;
+      var loser=match.winner===match.p1?match.p2:match.p1;
+      if(!scores[match.winner]) scores[match.winner]={};
+      if(!scores[loser]) scores[loser]={};
+      if(rn==='FINAL'){
+        if(!scores[match.winner][currentWeek]||scores[match.winner][currentWeek]==='P') scores[match.winner][currentWeek]='PW';
+        if(!scores[loser][currentWeek]||scores[loser][currentWeek]==='P') scores[loser][currentWeek]='PRU';
+      }
+    });
+  });
+  persist(); buildWeekNav(); buildEntryGrid(); renderLeaderboard(); showToast('Plate results saved ✓');
+}
+
+// ── RESULTS ──────────────────────────────────────────────────
+function buildEntryGrid(){
+  var grid=document.getElementById('entryGrid'); grid.innerHTML='';
+  PLAYERS.forEach(function(p){
+    var row=document.createElement('div'); row.className='entry-row';
+    var cur=(scores[p]&&scores[p][currentWeek])||'';
+    var sel=document.createElement('select');
+    [['','— select —'],['W','🏆 Cup Win (10)'],['RU','🥈 Cup RU (8)'],['SF','🥉 Cup SF (6)'],['QF','🎯 Cup QF (3)'],['PW','🥗 Plate Win (4)'],['PRU','🥈 Plate RU (2)'],['HV','🏹 High Visit (3)'],['P','✅ Played (1)']].forEach(function(pair){
+      var opt=document.createElement('option'); opt.value=pair[0]; opt.textContent=pair[1];
+      if(cur===pair[0]) opt.selected=true;
+      sel.appendChild(opt);
+    });
+    (function(player){sel.addEventListener('change',function(){updateScore(player,this.value);});})(p);
+    var nm=document.createElement('span'); nm.className='p-name'; nm.textContent=p;
+    row.appendChild(nm); row.appendChild(sel); grid.appendChild(row);
+  });
+}
+
+function updateScore(pl,val){if(!scores[pl])scores[pl]={};scores[pl][currentWeek]=val;renderLeaderboard();}
+function saveWeek(){persist();buildWeekNav();renderLeaderboard();showToast('Results saved ✓');}
+
+// ── LEADERBOARD ───────────────────────────────────────────────
+function getTotal(p){
+  var total=0;
+  for(var w=1;w<=WEEKS;w++){
+    var c=(scores[p]&&scores[p][w])||'';
+    total+=PTS[c]||0;
+    if(BONUS[p]&&BONUS[p][w]) total+=BONUS[p][w];
+  }
+  return total;
+}
+
+function getTotals(){
+  return PLAYERS.map(function(p){
+    var weekly={};
+    for(var w=1;w<=WEEKS;w++) weekly[w]=(scores[p]&&scores[p][w])||'';
+    return {name:p,total:getTotal(p),weekly:weekly};
+  }).sort(function(a,b){return b.total-a.total;});
+}
+
+function pipCls(c){return c==='W'?'w':c==='RU'?'ru':c==='SF'?'sf':c==='QF'?'qf':c==='PW'?'pw':c==='PRU'?'pru':c==='HV'?'hv':c==='P'?'p':'';}
+function pipLbl(c){return c==='W'?'10':c==='RU'?'8':c==='SF'?'6':c==='QF'?'3':c==='PW'?'4':c==='PRU'?'2':c==='HV'?'3':c==='P'?'1':'';}
+
+function renderLeaderboard(){
+  var medals=['🥇','🥈','🥉'];
+  document.getElementById('lbRows').innerHTML=getTotals().map(function(p,i){
+    var pos=i+1,pc=pos<=3?'p'+pos:'',med=pos<=3?medals[i]:'&nbsp;';
+    var pips=Array.from({length:WEEKS},function(_,idx){
+      var w=idx+1,c=p.weekly[w]||'';
+      var extra=(BONUS[p.name]&&BONUS[p.name][w])?'<span style="font-size:7px;color:var(--green)">+'+BONUS[p.name][w]+'</span>':'';
+      return '<div class="pip '+pipCls(c)+'" title="W'+w+': '+(c?LBLS[c]:'—')+'">'+(pipLbl(c)||'·')+extra+'</div>';
+    }).join('');
+    return '<div class="lb-row '+pc+'"><div class="lb-pos">'+pos+'</div><div class="lb-medal">'+med+'</div><div class="lb-name">'+p.name+'</div><div class="lb-pips">'+pips+'</div><div class="lb-score-col"><div class="lb-total">'+p.total+'</div><div class="lb-pts-lbl">pts</div></div></div>';
+  }).join('');
+}
+
+// ── LIVE BOARD ────────────────────────────────────────────────
+function buildLiveBoard(){buildHvGrid();renderLiveCup();renderLivePlate();}
+
+function buildHvGrid(){
+  if(!hvScores[currentWeek]) hvScores[currentWeek]={};
+  var grid=document.getElementById('hvGrid'); grid.innerHTML='';
+  PLAYERS.forEach(function(p){
+    var row=document.createElement('div'); row.className='entry-row';
+    var nm=document.createElement('span'); nm.className='p-name'; nm.textContent=p;
+    var inp=document.createElement('input');
+    inp.type='number'; inp.min='1'; inp.max='180'; inp.placeholder='0–180';
+    inp.value=hvScores[currentWeek][p]||'';
+    (function(player){
+      inp.addEventListener('input',function(){
+        var val=parseInt(this.value)||0;
+        if(val>0&&val<=180) hvScores[currentWeek][player]=val; else delete hvScores[currentWeek][player];
+        updateHvLeader(); persist();
+      });
+    })(p);
+    row.appendChild(nm); row.appendChild(inp); grid.appendChild(row);
+  });
+  updateHvLeader();
+}
+
+function updateHvLeader(){
+  var best=0,bestP='';
+  if(hvScores[currentWeek]){
+    Object.keys(hvScores[currentWeek]).forEach(function(p){
+      if(hvScores[currentWeek][p]>best){best=hvScores[currentWeek][p];bestP=p;}
+    });
+  }
+  document.getElementById('hvTopScore').textContent=best>0?best:'—';
+  document.getElementById('hvTopPlayer').textContent=best>0?bestP+' leads! 🎯':'No scores entered yet';
+}
+
+function saveHV(){
+  if(!hvScores[currentWeek]||!Object.keys(hvScores[currentWeek]).length){showToast('Enter scores first!');return;}
+  var best=0,bestP='';
+  Object.keys(hvScores[currentWeek]).forEach(function(p){if(hvScores[currentWeek][p]>best){best=hvScores[currentWeek][p];bestP=p;}});
+  PLAYERS.forEach(function(p){if(scores[p]&&scores[p][currentWeek]==='HV')delete scores[p][currentWeek];});
+  if(!scores[bestP]) scores[bestP]={};
+  var cur=scores[bestP][currentWeek]||'';
+  if(!cur||cur==='P'||cur==='HV') scores[bestP][currentWeek]='HV';
+  persist(); buildEntryGrid(); renderLeaderboard();
+  showToast('🎯 '+bestP+' — High Visit ('+best+') — 3pts!');
+}
+
+function renderLiveCup(){
+  var el=document.getElementById('liveCupStatus');
+  var b=brackets[currentWeek];
+  if(!b||!b.rounds||!b.rounds.length){el.innerHTML='<div style="color:var(--muted);font-size:12px">Run the draw first.</div>';return;}
+  var html='',total=b.rounds.length;
+  b.rounds.forEach(function(round,ri){
+    html+='<div style="font-size:10px;letter-spacing:2px;font-family:\'Bebas Neue\',sans-serif;color:var(--gold);margin:8px 0 5px">'+rndName(ri,total)+'</div>';
+    round.forEach(function(match){
+      if(match.isBye){html+='<div class="live-match"><span style="color:var(--muted);font-style:italic;font-size:11px">'+match.p1+' — bye</span></div>';return;}
+      var done=!!match.winner;
+      html+='<div class="live-match"><span class="lm-p'+(done&&match.winner===match.p1?' won':'')+'">'+match.p1+'</span><span class="lm-vs">VS</span><span class="lm-p'+(done&&match.winner===match.p2?' won':'')+'">'+match.p2+'</span><span class="lm-badge '+(done?'done':'pend')+'">'+(done?'✓ Done':'Pending')+'</span></div>';
+    });
+  });
+  var last=b.rounds[b.rounds.length-1];
+  if(last&&last.length===1&&last[0].winner) html+='<div class="b-champ" style="margin-top:8px">👑 Cup Champion: '+last[0].winner+'</div>';
+  el.innerHTML=html;
+}
+
+function renderLivePlate(){
+  var el=document.getElementById('livePlateStatus');
+  var b=plateBrackets[currentWeek];
+  if(!b||!b.rounds||!b.rounds.length){el.innerHTML='<div style="color:var(--muted);font-size:12px">Complete Cup Round 1 — Plate players appear here.</div>';return;}
+  var html='',total=b.rounds.length;
+  b.rounds.forEach(function(round,ri){
+    html+='<div style="font-size:10px;letter-spacing:2px;font-family:\'Bebas Neue\',sans-serif;color:var(--purple);margin:8px 0 5px">'+rndName(ri,total)+'</div>';
+    round.forEach(function(match){
+      if(match.isBye){html+='<div class="live-match"><span style="color:var(--muted);font-style:italic;font-size:11px">'+match.p1+' — bye</span></div>';return;}
+      var done=!!match.winner;
+      html+='<div class="live-match"><span class="lm-p'+(done&&match.winner===match.p1?' wonp':'')+'">'+match.p1+'</span><span class="lm-vs pur">VS</span><span class="lm-p'+(done&&match.winner===match.p2?' wonp':'')+'">'+match.p2+'</span><span class="lm-badge '+(done?'done':'pend')+'">'+(done?'✓ Done':'Pending')+'</span></div>';
+    });
+  });
+  var last=b.rounds[b.rounds.length-1];
+  if(last&&last.length===1&&last[0].winner) html+='<div class="b-champ plate" style="margin-top:8px">🥗 Plate Champion: '+last[0].winner+'</div>';
+  el.innerHTML=html;
+}
+
+// ── PRIZE ─────────────────────────────────────────────────────
+var spinning=false;
+function runPrizeDraw(){
+  if(spinning) return; spinning=true;
+  document.getElementById('prizeResult').innerHTML='';
+  var nameEl=document.getElementById('prizeName'),btn=document.getElementById('spinBtn');
+  btn.disabled=true; btn.textContent='🎰 Spinning…';
+  var winner=PLAYERS[Math.floor(Math.random()*PLAYERS.length)];
+  var cycles=0,total=40+Math.floor(Math.random()*20);
+  var iv=setInterval(function(){
+    nameEl.textContent=PLAYERS[Math.floor(Math.random()*PLAYERS.length)]; cycles++;
+    if(cycles>=total){
+      clearInterval(iv); nameEl.textContent=winner; spinning=false;
+      btn.disabled=false; btn.textContent='🎰 Spin Again!';
+      document.getElementById('prizeResult').innerHTML='<div class="prize-banner">🎉 '+winner+' 🎉<div class="pb-sub">Week '+currentWeek+' Weekly Prize Winner!</div></div>';
+    }
+  },60);
+}
+
+// ── SHARE / IMPORT ────────────────────────────────────────────
+function openShare(){
+  var data={players:PLAYERS,scores:scores,brackets:brackets,plateBrackets:plateBrackets,hvScores:hvScores,currentWeek:currentWeek};
+  var code=btoa(JSON.stringify(data));
+  document.getElementById('shareCode').value=code;
+  document.getElementById('importCode').value='';
+  document.getElementById('shareOverlay').style.display='flex';
+}
+
+function closeShare(){ document.getElementById('shareOverlay').style.display='none'; }
+
+function copyCode(){
+  var ta=document.getElementById('shareCode');
+  ta.select(); ta.setSelectionRange(0,99999);
+  try{ navigator.clipboard.writeText(ta.value); }catch(e){ document.execCommand('copy'); }
+  showToast('Code copied! Send it to your group 🎯');
+  closeShare();
+}
+
+function importCode(){
+  var raw=document.getElementById('importCode').value.trim();
+  if(!raw){ showToast('Paste a code first!'); return; }
+  try{
+    var d=JSON.parse(atob(raw));
+    if(!d.scores||!d.players) throw new Error('bad');
+    if(!confirm('Load these scores? This will overwrite your current data.')) return;
+    PLAYERS=d.players; scores=d.scores; brackets=d.brackets||{}; plateBrackets=d.plateBrackets||{}; hvScores=d.hvScores||{}; currentWeek=d.currentWeek||1;
+    persist();
+    buildWeekNav(); buildDrawPlayers(); buildEntryGrid(); renderLeaderboard(); renderBracket(); renderPlateBracket();
+    closeShare();
+    showToast('Scores loaded! ✓');
+  }catch(e){ showToast('Invalid code — check you copied it all!'); }
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('shareBtn').addEventListener('click',openShare);
+  document.getElementById('shareCloseBtn').addEventListener('click',closeShare);
+  document.getElementById('copyCodeBtn').addEventListener('click',copyCode);
+  document.getElementById('importCodeBtn').addEventListener('click',importCode);
+  document.getElementById('shareOverlay').addEventListener('click',function(e){ if(e.target===this) closeShare(); });
+});
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg;
+  t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2200);
+}
+
+init();
+</script>
+</body>
+</html>
