@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tarts Darts 2026</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -356,47 +358,105 @@ var hvScores     = {};
 var currentWeek  = 3;
 var saveTimer    = null;
 
-// ── STORAGE ──────────────────────────────────────────────────
+// ── FIREBASE ─────────────────────────────────────────────────
+var firebaseApp, db, dbRef;
+
+function initFirebase() {
+  // Firebase config
+  var firebaseConfig = {
+    apiKey: "AIzaSyADC6Ei4irbnKemoiBZw1WD06efeX8KAlM",
+    authDomain: "tarts-darts.firebaseapp.com",
+    databaseURL: "https://tarts-darts-default-rtdb.firebaseio.com",
+    projectId: "tarts-darts",
+    storageBucket: "tarts-darts.firebasestorage.app",
+    messagingSenderId: "800863821986",
+    appId: "1:800863821986:web:ab62a9856fabd9b3a477fb"
+  };
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  dbRef = db.ref('tartsdarts');
+
+  // Listen for real-time updates from Firebase
+  dbRef.on('value', function(snapshot) {
+    var d = snapshot.val();
+    if (d) {
+      var needsRebuild = false;
+      if (d.scores)        { scores        = d.scores;        needsRebuild = true; }
+      if (d.brackets)      { brackets      = d.brackets;      needsRebuild = true; }
+      if (d.plateBrackets) { plateBrackets = d.plateBrackets; needsRebuild = true; }
+      if (d.hvScores)      { hvScores      = d.hvScores;      needsRebuild = true; }
+      if (d.currentWeek)   { currentWeek   = d.currentWeek; }
+      if (d.players)       { PLAYERS       = d.players; }
+      PLAYERS.forEach(function(p) { if (!scores[p]) scores[p] = {}; });
+      // Enforce seeded W1+W2 data
+      PLAYERS.forEach(function(p) {
+        if (!scores[p]) scores[p] = {};
+        [1,2].forEach(function(w) {
+          if (SEED_SCORES[p] && SEED_SCORES[p][w]) scores[p][w] = SEED_SCORES[p][w];
+        });
+      });
+      if (needsRebuild) {
+        buildWeekNav();
+        buildDrawPlayers();
+        buildEntryGrid();
+        renderLeaderboard();
+        renderBracket();
+        renderPlateBracket();
+        buildLiveBoard();
+      }
+    }
+    // Show connected indicator
+    var ind = document.getElementById('savingIndicator');
+    ind.textContent = '🟢 Live';
+    ind.style.color = '#3DDC84';
+    ind.classList.add('show');
+  });
+
+  // Show offline/online status
+  db.ref('.info/connected').on('value', function(snap) {
+    var ind = document.getElementById('savingIndicator');
+    if (snap.val() === true) {
+      ind.textContent = '🟢 Live';
+      ind.style.color = '#3DDC84';
+      ind.classList.add('show');
+    } else {
+      ind.textContent = '🔴 Offline';
+      ind.style.color = '#FF4757';
+      ind.classList.add('show');
+    }
+  });
+}
+
 function loadFromStorage(cb) {
-  try {
-    if (window.storage) {
-      window.storage.get('td_state').then(function(res) {
-        if (res && res.value) {
-          try {
-            var d = JSON.parse(res.value);
-            if (d.players) PLAYERS = d.players;
-            if (d.scores)  scores  = d.scores;
-            if (d.brackets) brackets = d.brackets;
-            if (d.plateBrackets) plateBrackets = d.plateBrackets;
-            if (d.hvScores) hvScores = d.hvScores;
-            if (d.currentWeek) currentWeek = d.currentWeek;
-          } catch(e) {}
-        }
-        cb();
-      }).catch(function() { cb(); });
-    } else { cb(); }
-  } catch(e) { cb(); }
+  // Firebase handles loading via the real-time listener
+  // Just call cb immediately and let Firebase populate data
+  cb();
 }
 
 function saveToStorage() {
-  var data = JSON.stringify({
+  if (!dbRef) return;
+  var ind = document.getElementById('savingIndicator');
+  ind.textContent = '💾 Saving…';
+  ind.style.color = '';
+  ind.classList.add('show');
+  var data = {
     players: PLAYERS, scores: scores, brackets: brackets,
     plateBrackets: plateBrackets, hvScores: hvScores, currentWeek: currentWeek
+  };
+  dbRef.set(data).then(function() {
+    ind.textContent = '🟢 Saved!';
+    ind.style.color = '#3DDC84';
+    setTimeout(function() { ind.textContent = '🟢 Live'; }, 1500);
+  }).catch(function(err) {
+    ind.textContent = '❌ Error saving';
+    ind.style.color = '#FF4757';
+    console.error(err);
   });
-  try {
-    if (window.storage) {
-      var ind = document.getElementById('savingIndicator');
-      ind.classList.add('show');
-      window.storage.set('td_state', data).then(function() {
-        setTimeout(function() { ind.classList.remove('show'); }, 800);
-      }).catch(function() { ind.classList.remove('show'); });
-    }
-  } catch(e) {}
 }
 
 function persist() {
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveToStorage, 400);
+  saveTimer = setTimeout(saveToStorage, 600);
 }
 
 // ── INIT ─────────────────────────────────────────────────────
@@ -530,6 +590,9 @@ function init() {
     buildEntryGrid();
     renderLeaderboard();
     renderBracket();
+
+    // Start Firebase real-time sync
+    initFirebase();
   });
 }
 
